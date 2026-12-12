@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adaptive IQ Trainer</title>
+    <meta
+      name="description"
+      content="An adaptive IQ-style test and trainer: a new 28-question test every time across seven areas, a speed score, an eight-sided ability chart, a mistake deck with spaced retries, daily challenges and saved progress."
+    />
+    <meta name="theme-color" content="#1f4fd6" />
+    <meta property="og:title" content="Adaptive IQ Trainer" />
+    <meta
+      property="og:description"
+      content="Adaptive IQ-style puzzles across seven areas, with practice drills, a mistake deck and progress charts."
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap topi">
+        <span class="brand">IQ test</span>
+        <button class="themeb" id="theme" type="button" aria-label="Change colour theme">Theme: Auto</button>
+        <nav class="tabs" aria-label="Sections">
+          <button class="tab" data-go="intro">Test</button>
+          <button class="tab" data-go="practice">Practice<span class="cnt" id="pc" title="Mistakes due for review"></span></button>
+          <button class="tab" data-go="progress">Progress<span class="cnt" id="hc"></span></button>
+        </nav>
+      </div>
+    </header>
+
+    <section id="intro" class="band intro">
+      <div class="wrap ig">
+        <div class="ia">
+          <h1>IQ test</h1>
+          <p class="lede">
+            A new test every time, and it adapts to you. Each Start builds 28 puzzles, four in each of seven areas. Answer one right and the
+            next in that area gets harder; miss it and the next gets easier. You have 25 minutes.
+          </p>
+        </div>
+        <figure class="ex">
+          <div class="mx" id="exm"></div>
+          <figcaption>
+            <b>Example.</b> Each row keeps its shape and grows from small to large, so the missing piece is a large diamond. Find the rule
+            across the rows and down the columns.
+          </figcaption>
+        </figure>
+        <div class="ib">
+          <dl class="facts">
+            <div>
+              <dt>Questions</dt>
+              <dd>28</dd>
+            </div>
+            <div>
+              <dt>Time limit</dt>
+              <dd>25 min</dd>
+            </div>
+            <div>
+              <dt>Areas</dt>
+              <dd>7</dd>
+            </div>
+          </dl>
+          <ul class="areas" aria-label="Areas tested">
+            <li>Pattern</li>
+            <li>Spatial</li>
+            <li>Sequences</li>
+            <li>Verbal</li>
+            <li>Logic</li>
+            <li>Math</li>
+            <li>Memory</li>
+          </ul>
+          <button class="btn pri go" id="go">Start a new test</button>
+          <p class="ilast" id="ilast"></p>
+          <p class="fine">
+            Because the test adapts, each answer is final once you move on, and skipping counts as a miss. Memory questions show you
+            something for a few seconds, then hide it. Your answer times also give you a speed score. Just for fun, not a diagnosis: the
+            scores are rough estimates from a short test that hasn't been normed on a large group of people.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="test" class="band" hidden>
+      <div class="wrap">
+        <div class="tbar">
+          <div class="qcount" aria-live="polite">
+            <b id="qmode"></b>Question <b id="qn">1</b> of <b id="qof">28</b> · <span id="qc">Pattern</span>
+          </div>
+          <div class="clock" id="clk">
+            <span id="tm">25:00</span>
+            <div class="tline"><i id="tl"></i></div>
+          </div>
+          <button class="btn" id="handin">Hand in</button>
+        </div>
+        <div class="tg">
+          <article>
+            <p class="qp" id="qp"></p>
+            <div class="qf" id="qf"></div>
+            <div class="opts" id="qo"></div>
+            <div class="nav" id="qnav"><button class="btn pri" id="next">Next</button></div>
+            <div class="confirm" id="cf" hidden>
+              <span id="cft"></span>
+              <button class="btn pri" id="cfy">Hand in anyway</button>
+              <button class="btn" id="cfn">Keep going</button>
+            </div>
+          </article>
+          <aside class="sheet">
+            <h2>Answer sheet</h2>
+            <div class="bub" id="bub"></div>
+            <ul class="secs" id="secs"></ul>
+            <p class="hint" id="shint">
+              Each answer is final once you press Next, because the next question adapts to how you're doing. Skipping counts as a miss. On
+              a keyboard, 1–6 or A–F picks an answer and Enter moves on.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="done" hidden>
+      <div class="band dtop">
+        <div class="wrap rg">
+          <div class="ra">
+            <p class="rl">Estimated IQ score <span id="rwhen"></span></p>
+            <div class="big" id="riq">100</div>
+            <p class="rband" id="rband"></p>
+            <p class="rsum" id="rsum"></p>
+          </div>
+          <div class="rc">
+            <div class="fig sm"><svg id="cs" role="img" aria-label="Bell curve of IQ scores with your estimate marked"></svg></div>
+          </div>
+          <div class="rf">
+            <div class="fig hex"><svg id="rd" role="img" aria-label="Radar chart of your score in each area and your speed"></svg></div>
+            <p class="legend" id="rdl"></p>
+          </div>
+          <div class="rb">
+            <div class="nav">
+              <button class="btn pri" data-go="intro">Take a new test</button>
+              <button class="btn" id="torev">Check your answers</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="band imp">
+        <div class="wrap ig2">
+          <div>
+            <h2 id="imph"></h2>
+            <p id="impm"></p>
+            <ul class="tipl" id="impt"></ul>
+            <div class="nav"><button class="btn pri" id="impgo"></button></div>
+          </div>
+          <aside class="side">
+            <h3>Your progress</h3>
+            <p id="rsave"></p>
+            <p id="rcmp"></p>
+            <p id="rdeck"></p>
+            <div class="nav" style="margin-top: 4px">
+              <button class="btn" data-go="progress">See all your results</button><button class="lnk" id="rdel">Delete this attempt</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div class="band paceb" id="paceb">
+        <div class="wrap ig2">
+          <div>
+            <h2>Your pace</h2>
+            <p id="pcm"></p>
+            <p id="pcr"></p>
+            <div class="cats" id="pcat"></div>
+          </div>
+          <aside class="side">
+            <h3>Slowest questions</h3>
+            <ol class="slow" id="slow"></ol>
+          </aside>
+        </div>
+      </div>
+      <div class="band">
+        <div class="wrap">
+          <h2 id="revh">Your answers</h2>
+          <p class="note">
+            How the scores work: harder questions count for more, using a standard testing model with assumed difficulties. The result is
+            placed on the usual IQ scale, where the average is 100 and most people land between 85 and 115. Speed compares your time on
+            correct answers with a typical time for questions at that level. With only four questions per area, area scores are rough. A
+            real assessment, such as the WAIS, is given one-on-one by a psychologist and takes an hour or more.
+          </p>
+          <ol class="rev" id="rev"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="practice" class="band" hidden>
+      <div class="wrap">
+        <div class="ph">
+          <h1>Practice</h1>
+          <p>
+            No timer here except the daily challenge. Drills and reviews explain every answer, and you can ask for a hint before you answer.
+          </p>
+        </div>
+        <div class="hub" id="hub">
+          <article class="hcard">
+            <h2>Daily challenge</h2>
+            <div class="hbig" id="dyn">0<small>day streak</small></div>
+            <div class="week" id="week" aria-label="Last seven days"></div>
+            <p id="dyst"></p>
+            <div class="nav"><button class="btn pri" id="dygo">Start today’s challenge</button></div>
+          </article>
+          <article class="hcard">
+            <h2>Mistake deck</h2>
+            <div class="hbig" id="dkn">0<small>due now</small></div>
+            <p id="dkst"></p>
+            <div class="nav"><button class="btn pri" id="dkgo">Review now</button></div>
+          </article>
+        </div>
+        <div class="pg">
+          <div>
+            <div id="dsel">
+              <h2 class="h2s">Drill one area</h2>
+              <div class="ctabs" id="ctabs" role="group" aria-label="Area to practise"></div>
+              <div id="dstart"></div>
+            </div>
+            <article class="dq" id="pbox" hidden></article>
+          </div>
+          <aside class="tips">
+            <h2 id="tiph"></h2>
+            <p id="tipm"></p>
+            <ul id="tipl"></ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="progress" class="band" hidden>
+      <div class="wrap">
+        <div class="ph">
+          <h1>Your progress</h1>
+          <p id="pgsub"></p>
+        </div>
+        <div class="empty" id="pgempty" hidden>
+          <p>
+            Nothing saved yet. Finish a test, a drill or a daily challenge and it will appear here automatically, with your scores charted
+            over time.
+          </p>
+          <button class="btn pri" data-go="intro">Take a test</button>
+        </div>
+        <div id="pgbody">
+          <div class="kpis" id="kpis"></div>
+          <div class="pgrid">
+            <div class="panel">
+              <h2>Score over time</h2>
+              <div class="fig"><svg id="ss" role="img" aria-label="Line chart of your estimated score for each saved test"></svg></div>
+              <p class="legend">
+                <span><i class="lg1"></i>Each test</span><span><i class="lgb"></i>Average range, 85 to 115</span>
+              </p>
+            </div>
+            <div class="panel">
+              <h2 id="prh">Your ability profile</h2>
+              <div class="fig hex">
+                <svg id="pr" role="img" aria-label="Radar chart of your latest score in each area compared with your first test"></svg>
+              </div>
+              <p class="legend" id="prl"></p>
+            </div>
+          </div>
+          <div class="panel" style="margin-bottom: 36px">
+            <h2>Each area over time</h2>
+            <div class="trend" id="trend"></div>
+            <div class="recb" id="rec"></div>
+          </div>
+          <div class="pgrid">
+            <div class="panel">
+              <h2>Your pace by area</h2>
+              <p id="pgpace"></p>
+              <div class="cats" id="pgpc"></div>
+            </div>
+            <div class="panel">
+              <h2>Practice</h2>
+              <div class="cats" id="drs"></div>
+              <details class="dlog" id="dhist">
+                <summary id="dsum">Practice history</summary>
+                <div class="scroll">
+                  <table class="stack">
+                    <thead>
+                      <tr>
+                        <th class="ckc">
+                          <label><input type="checkbox" class="ck" id="ckalld" aria-label="Select all practice sessions" /></label>
+                        </th>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th class="num">Score</th>
+                        <th><span hidden>Actions</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="dtb"></tbody>
+                  </table>
+                </div>
+              </details>
+            </div>
+          </div>
+          <h2>Every test</h2>
+          <p class="hint2">
+            Tick the boxes to delete several attempts at once, or use Delete on a single row. You can undo for a few seconds afterwards.
+          </p>
+          <div class="scroll">
+            <table class="stack">
+              <thead>
+                <tr>
+                  <th class="ckc">
+                    <label><input type="checkbox" class="ck" id="ckall" aria-label="Select all tests" /></label>
+                  </th>
+                  <th>Date</th>
+                  <th class="num">Score</th>
+                  <th class="num">Correct</th>
+                  <th class="num">Pattern</th>
+                  <th class="num">Spatial</th>
+                  <th class="num">Sequences</th>
+                  <th class="num">Verbal</th>
+                  <th class="num">Logic</th>
+                  <th class="num">Math</th>
+                  <th class="num">Memory</th>
+                  <th class="num">Speed</th>
+                  <th class="num">Time</th>
+                  <th><span hidden>Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="htb"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="store" id="store">Connecting to your saved history…</p>
+      </div>
+    </section>
+    <div class="selbar" id="selbar" hidden>
+      <b id="selc">0 selected</b><button class="btn pri" id="seldel">Delete selected</button><button class="btn" id="selclr">Cancel</button>
+    </div>
+    <div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button class="btn pri" id="undo">Undo</button></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

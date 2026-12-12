@@ -1,0 +1,4 @@
+# Optional end-to-end browser tests (see README, "Running the tests").
+# After installing, run once:  python -m playwright install chromium
+-r ../backend/requirements-dev.txt
+playwright==1.66.0

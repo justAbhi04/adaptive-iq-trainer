@@ -1,0 +1,12 @@
+# Render Blueprint: deploys the Dockerfile as one web service (API + frontend).
+# In Render: New > Blueprint, pick this repository, then Apply.
+# Render sets PORT for you; the Dockerfile's start command uses it.
+# Note: on the free plan the filesystem is temporary, so results saved on the server
+# are lost whenever the service restarts, redeploys or sleeps. See docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: adaptive-iq-trainer
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
